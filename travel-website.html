@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WanderVista</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+
+<style>
+/* ── Tokens ──────────────────────────────────── */
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --surface-raised: #F4F2EE;
+  --border: #E4E0D8;
+  --text: #1A2530;
+  --text-mid: #4A5A6B;
+  --text-muted: #8A9BAB;
+
+  --navy: #0D2635;
+  --navy-mid: #183B55;
+  --amber: #F0A03C;
+  --amber-dim: #FBF0DC;
+  --coral: #E85D3A;
+  --coral-dim: #FDECEA;
+  --seafoam: #2EAAA0;
+  --seafoam-dim: #E2F5F3;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 100px;
+
+  --shadow-sm: 0 1px 4px rgba(13,38,53,.07);
+  --shadow: 0 4px 16px rgba(13,38,53,.11);
+  --shadow-lg: 0 12px 40px rgba(13,38,53,.16);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1A24;
+    --surface: #102030;
+    --surface-raised: #192D3E;
+    --border: #253D50;
+    --text: #EEF2F5;
+    --text-mid: #A0B8CC;
+    --text-muted: #567080;
+    --amber-dim: #1E2810;
+    --coral-dim: #2A1210;
+    --seafoam-dim: #0A2425;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1A24;
+  --surface: #102030;
+  --surface-raised: #192D3E;
+  --border: #253D50;
+  --text: #EEF2F5;
+  --text-mid: #A0B8CC;
+  --text-muted: #567080;
+  --amber-dim: #1E2810;
+  --coral-dim: #2A1210;
+  --seafoam-dim: #0A2425;
+  color-scheme: dark;
+}
+
+/* ── Reset & Base ─────────────────────────────── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  margin: 0;
+  overflow-x: hidden;
+}
+img { display:block; max-width:100%; }
+button { cursor:pointer; border:none; background:none; font-family:inherit; }
+input,select { font-family:inherit; }
+a { color:inherit; text-decoration:none; }
+
+/* ── Layout ───────────────────────────────────── */
+#app { display:block; min-height:100vh; }
+.wrap {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* ── NAV ──────────────────────────────────────── */
+.nav {
+  position: sticky; top:0; z-index: 500;
+  background: var(--navy);
+  padding: 0 24px;
+  height: 64px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 2px 16px rgba(0,0,0,.25);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+  color: white; letter-spacing: -.3px;
+  margin-right: auto;
+}
+.nav-logo span { color: var(--amber); }
+.nav-links { display:flex; gap:6px; }
+.nav-links a {
+  color: rgba(255,255,255,.75);
+  font-size:13px; font-weight:600;
+  padding: 6px 12px; border-radius: var(--radius-pill);
+  transition: all .18s;
+}
+.nav-links a:hover { color:#fff; background: rgba(255,255,255,.12); }
+.trip-list{display:grid;gap:12px;max-height:55vh;overflow:auto;padding:18px}.trip-card{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface)}.trip-card-head{display:flex;justify-content:space-between;gap:12px;font-weight:800}.trip-meta{color:var(--text-muted);font-size:13px;margin-top:7px}.trip-status{color:var(--seafoam);font-weight:700;font-size:12px;margin-top:6px}
+.nav-search {
+  display: flex; align-items:center;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px; gap: 8px;
+}
+.nav-search input {
+  background: none; border: none; outline:none;
+  color: white; font-size:13px; width:180px;
+}
+.nav-search input::placeholder { color: rgba(255,255,255,.5); }
+.nav-search-ico { color: rgba(255,255,255,.6); font-size:14px; }
+.theme-btn {
+  width:36px; height:36px; border-radius:50%;
+  background: rgba(255,255,255,.1);
+  color:white; font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  transition: background .18s;
+}
+.theme-btn:hover { background: rgba(255,255,255,.2); }
+
+/* Cart button in nav */
+.nav-cart-btn {
+  position: relative;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  color: white; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .18s;
+  border: none;
+}
+.nav-cart-btn:hover { background: rgba(255,255,255,.2); }
+.cart-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--coral);
+  color: white; font-size: 10px; font-weight: 800;
+  min-width: 18px; height: 18px;
+  border-radius: 100px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 4px;
+  opacity: 0; transform: scale(.6);
+  transition: all .2s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.cart-badge.show { opacity: 1; transform: scale(1); }
+
+/* ── HERO ─────────────────────────────────────── */
+.hero {
+  position: relative; overflow: hidden;
+  height: 540px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+}
+.hero-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.hero-content { position:relative; z-index:10; color:white; }
+.hero-eyebrow {
+  font-size:12px; font-weight:700; letter-spacing:2.5px;
+  color: var(--amber); text-transform:uppercase; margin-bottom:14px;
+}
+.hero-title {
+  font-family:'Playfair Display',serif;
+  font-size: clamp(36px,6vw,72px);
+  font-weight:700; line-height:1.1;
+  margin-bottom:18px;
+}
+.hero-title em { color:var(--amber); font-style:italic; }
+.hero-sub {
+  font-size:17px; font-weight:400;
+  color:rgba(255,255,255,.8);
+  max-width:460px; margin:0 auto 32px;
+}
+.hero-cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn-primary {
+  background: var(--amber);
+  color: var(--navy);
+  font-weight:700; font-size:14px;
+  padding: 12px 26px; border-radius:var(--radius-pill);
+  transition: all .2s;
+}
+.btn-primary:hover { background:#F5B04A; transform:translateY(-1px); box-shadow:0 6px 20px rgba(240,160,60,.4); }
+.btn-ghost {
+  background: rgba(255,255,255,.12);
+  color: white;
+  border: 1.5px solid rgba(255,255,255,.3);
+  font-weight:600; font-size:14px;
+  padding: 12px 26px; border-radius:var(--radius-pill);
+  transition: all .2s;
+}
+.btn-ghost:hover { background: rgba(255,255,255,.2); }
+
+/* ── SEARCH BAR ───────────────────────────────── */
+.search-bar-wrap {
+  margin-top:-30px; position:relative; z-index:20;
+  padding: 0 20px;
+}
+.search-bar {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 20px 24px;
+  display: flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
+  max-width:1000px; margin:0 auto;
+}
+.sb-field { flex:1; min-width:140px; }
+.sb-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+.sb-input {
+  width:100%; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px; font-size:14px;
+  color:var(--text); background:var(--bg);
+  outline:none; transition:border-color .18s;
+}
+.sb-input:focus { border-color:var(--amber); }
+.sb-btn {
+  background: var(--amber); color:var(--navy);
+  font-weight:700; font-size:14px;
+  padding: 11px 24px; border-radius:var(--radius-sm);
+  white-space:nowrap; transition:all .2s;
+}
+.sb-btn:hover { background:#F5B04A; }
+
+/* ── SECTIONS ─────────────────────────────────── */
+.section { padding:40px 0; }
+.section-head { margin-bottom:24px; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+.section-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; }
+.section-sub { font-size:14px; color:var(--text-muted); margin-top:4px; }
+.see-all { font-size:13px; font-weight:700; color:var(--seafoam); white-space:nowrap; }
+
+/* ── DESTINATION CARDS ───────────────────────── */
+.dest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.dest-card {
+  border-radius:var(--radius);
+  overflow:hidden; position:relative;
+  aspect-ratio:3/4; cursor:pointer;
+  transition: transform .22s, box-shadow .22s;
+}
+.dest-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.dest-thumb {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.dest-ico { font-size:56px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.3)); }
+.dest-gradient { position:absolute; inset:0; }
+.dest-info { position:absolute; bottom:0; left:0; right:0; padding:20px 16px 16px; background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 100%); }
+.dest-name { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:white; }
+.dest-count { font-size:12px; color:rgba(255,255,255,.75); margin-top:2px; }
+.dest-badge { position:absolute; top:12px; left:12px; background:rgba(0,0,0,.45); backdrop-filter:blur(6px); color:white; font-size:10px; font-weight:700; padding:4px 10px; border-radius:var(--radius-pill); }
+
+/* ── HOTEL CARDS ──────────────────────────────── */
+.hotel-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+.h-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border: 1px solid var(--border);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition: transform .22s, box-shadow .22s;
+  display:flex; flex-direction:column;
+}
+.h-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.h-thumb {
+  height:180px; position:relative;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.h-thumb-ico { font-size:52px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.25)); }
+.h-badge {
+  position:absolute; top:12px; left:12px;
+  background: var(--coral); color:white;
+  font-size:10px; font-weight:700; padding:4px 10px;
+  border-radius:var(--radius-pill);
+}
+.h-body { padding:16px; flex:1; display:flex; flex-direction:column; gap:8px; }
+.h-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; }
+.h-loc { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:4px; }
+.h-stars { color:var(--amber); font-size:13px; letter-spacing:1px; }
+.h-amenities { display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
+.h-tag {
+  background:var(--surface-raised); color:var(--text-mid);
+  font-size:11px; font-weight:600; padding:3px 9px;
+  border-radius:var(--radius-pill);
+}
+.h-review { font-size:12px; color:var(--text-muted); margin-top:auto; }
+.h-review strong { color:var(--seafoam); }
+.h-foot {
+  padding:14px 16px;
+  border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.h-price-lbl { font-size:10px; color:var(--text-muted); font-weight:600; text-transform:uppercase; }
+.h-price { font-size:22px; font-weight:800; color:var(--navy); }
+.h-price sup { font-size:14px; vertical-align:super; }
+.h-price small { font-size:13px; font-weight:400; color:var(--text-muted); }
+.h-actions { display:flex; gap:6px; flex-shrink:0; }
+.add-cart-btn {
+  background: var(--surface-raised);
+  color: var(--text-mid);
+  font-weight: 700; font-size: 12px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  transition: all .2s;
+  white-space: nowrap;
+}
+.add-cart-btn:hover { background:var(--amber-dim); color:var(--navy); border-color:var(--amber); }
+.add-cart-btn.added { background:var(--amber-dim); color:var(--navy); border-color:var(--amber); }
+.book-btn {
+  background: var(--navy); color:white;
+  font-weight:700; font-size:13px;
+  padding: 8px 16px; border-radius:var(--radius-sm);
+  transition: all .2s;
+  white-space: nowrap;
+}
+.book-btn:hover { background:var(--navy-mid); }
+
+/* ── FILTER TABS ──────────────────────────────── */
+.filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+.filter-tab {
+  padding:7px 16px; border-radius:var(--radius-pill);
+  font-size:13px; font-weight:600;
+  border: 1.5px solid var(--border);
+  color:var(--text-mid); background:var(--surface);
+  transition:all .18s;
+}
+.filter-tab:hover,.filter-tab.active { background:var(--navy); color:white; border-color:var(--navy); }
+
+/* ── EXPERIENCE CARDS ─────────────────────────── */
+.exp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+.exp-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  overflow:hidden; cursor:pointer;
+  transition:transform .22s, box-shadow .22s;
+  box-shadow:var(--shadow-sm);
+}
+.exp-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.exp-thumb {
+  height:140px; position:relative;
+  display:flex; align-items:center; justify-content:center;
+}
+.exp-ico { font-size:44px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.2)); }
+.exp-body { padding:14px; }
+.exp-cat { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--seafoam); margin-bottom:6px; }
+.exp-name { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; margin-bottom:4px; line-height:1.3; }
+.exp-loc { font-size:12px; color:var(--text-muted); }
+.exp-foot { padding:12px 14px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.exp-price { font-size:15px; font-weight:800; color:var(--navy); }
+.exp-price span { font-size:11px; font-weight:400; color:var(--text-muted); }
+.exp-actions { display:flex; gap:6px; align-items:center; }
+.exp-cart {
+  background: var(--surface-raised);
+  color: var(--text-mid); font-size:14px;
+  padding: 5px 10px; border-radius:var(--radius-pill);
+  border: 1.5px solid var(--border); transition: all .2s;
+}
+.exp-cart:hover { background:var(--amber-dim); color:var(--navy); border-color:var(--amber); }
+.exp-cart.added { background:var(--amber-dim); color:var(--navy); border-color:var(--amber); }
+.exp-book {
+  background: var(--seafoam); color:white;
+  font-size:12px; font-weight:700;
+  padding: 6px 14px; border-radius:var(--radius-pill);
+  transition:all .2s;
+}
+.exp-book:hover { background:#249E94; }
+
+/* ── DEAL BANNER ──────────────────────────────── */
+.deal-banner {
+  background: linear-gradient(135deg, var(--navy) 0%, #1E4A6E 100%);
+  border-radius:var(--radius-lg);
+  padding:40px 48px;
+  display:flex; align-items:center; gap:32px;
+  overflow:hidden; position:relative;
+}
+.deal-banner::before {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width:220px; height:220px; border-radius:50%;
+  background: rgba(240,160,60,.15);
+}
+.deal-banner::after {
+  content:''; position:absolute; bottom:-80px; right:120px;
+  width:160px; height:160px; border-radius:50%;
+  background: rgba(46,170,160,.12);
+}
+.deal-ico { font-size:64px; flex-shrink:0; position:relative; z-index:2; }
+.deal-content { flex:1; position:relative; z-index:2; }
+.deal-eyebrow { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:8px; }
+.deal-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:white; margin-bottom:8px; }
+.deal-sub { font-size:15px; color:rgba(255,255,255,.75); margin-bottom:20px; }
+.deal-actions { display:flex; gap:12px; flex-wrap:wrap; }
+
+/* ── TESTIMONIALS ─────────────────────────────── */
+.testi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+.testi-card {
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:22px; box-shadow:var(--shadow-sm);
+}
+.testi-stars { color:var(--amber); font-size:14px; letter-spacing:1px; margin-bottom:12px; }
+.testi-text { font-size:14px; color:var(--text-mid); line-height:1.7; margin-bottom:16px; font-style:italic; }
+.testi-author { display:flex; align-items:center; gap:12px; }
+.testi-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.testi-name { font-weight:700; font-size:14px; }
+.testi-dest { font-size:12px; color:var(--text-muted); }
+
+/* ── FOOTER ───────────────────────────────────── */
+.footer {
+  background: var(--navy);
+  color:rgba(255,255,255,.65);
+  padding:40px 24px 24px;
+  margin-top:24px;
+}
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:32px; margin-bottom:32px; }
+.footer-brand { font-family:'Playfair Display',serif; font-size:20px; color:white; font-weight:700; margin-bottom:8px; }
+.footer-brand span { color:var(--amber); }
+.footer-tagline { font-size:13px; line-height:1.7; }
+.footer-col h4 { color:white; font-size:13px; font-weight:700; margin-bottom:12px; }
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:7px; }
+.footer-col ul li { font-size:13px; cursor:pointer; transition:color .15s; }
+.footer-col ul li:hover { color:white; }
+.footer-bottom { border-top:1px solid rgba(255,255,255,.1); padding-top:20px; font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+
+/* ── BOOKING MODAL ────────────────────────────── */
+.modal-bg {
+  position:fixed; inset:0;
+  background:rgba(10,26,36,.65);
+  backdrop-filter:blur(6px);
+  z-index:600;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  opacity:0; pointer-events:none;
+  transition:opacity .25s;
+}
+.modal-bg.open { opacity:1; pointer-events:auto; }
+.modal {
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  max-width:520px; width:100%;
+  max-height:92vh; overflow-y:auto;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(20px) scale(.97);
+  transition:transform .25s;
+}
+.modal-bg.open .modal { transform:none; }
+.modal-head {
+  padding:24px 24px 0;
+  display:flex; gap:14px; align-items:flex-start;
+}
+.modal-thumb {
+  width:72px; height:72px; border-radius:var(--radius);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:32px;
+}
+.modal-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; }
+.modal-sub { font-size:13px; color:var(--text-muted); margin-top:3px; }
+.modal-close {
+  margin-left:auto; width:32px; height:32px; border-radius:50%;
+  background:var(--surface-raised); color:var(--text-mid); font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.modal-close:hover { background:var(--border); }
+.modal-body { padding:20px 24px; display:flex; flex-direction:column; gap:16px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-label { font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; }
+.form-control {
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  padding:10px 12px; font-size:14px;
+  color:var(--text); background:var(--bg);
+  outline:none; transition:border-color .18s;
+}
+.form-control:focus { border-color:var(--amber); }
+.price-box {
+  background:var(--surface-raised);
+  border-radius:var(--radius);
+  padding:16px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.price-row { display:flex; justify-content:space-between; font-size:14px; color:var(--text-mid); }
+.price-row.total { font-weight:800; font-size:16px; color:var(--text); border-top:1px solid var(--border); padding-top:8px; margin-top:4px; }
+.modal-foot { padding:16px 24px 24px; }
+.confirm-btn {
+  width:100%; background:var(--amber); color:var(--navy);
+  font-weight:800; font-size:15px;
+  padding:14px; border-radius:var(--radius);
+  transition:all .2s;
+}
+.confirm-btn:hover { background:#F5B04A; transform:translateY(-1px); }
+.success-wrap {
+  padding:40px 24px;
+  text-align:center;
+}
+.success-ico { font-size:56px; margin-bottom:16px; }
+.success-title { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; margin-bottom:8px; }
+.success-sub { font-size:14px; color:var(--text-muted); margin-bottom:20px; line-height:1.7; }
+.ref-badge {
+  background:var(--seafoam-dim); color:var(--seafoam);
+  font-weight:800; font-size:16px; letter-spacing:2px;
+  padding:12px 24px; border-radius:var(--radius);
+  display:inline-block; margin-bottom:20px;
+}
+.close-modal-btn {
+  background:var(--surface-raised); color:var(--text);
+  font-weight:700; font-size:14px;
+  padding:12px 32px; border-radius:var(--radius-pill);
+}
+
+/* ── CART DRAWER ──────────────────────────────── */
+.cart-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,26,36,.45);
+  backdrop-filter: blur(3px);
+  z-index: 800;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s;
+}
+.cart-overlay.open { opacity: 1; pointer-events: auto; }
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(420px, 100vw);
+  background: var(--surface);
+  z-index: 810;
+  display: flex; flex-direction: column;
+  box-shadow: -8px 0 40px rgba(0,0,0,.18);
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.22,.61,.36,1);
+}
+.cart-overlay.open .cart-drawer { transform: translateX(0); }
+.cart-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.cart-head-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; flex:1; }
+.cart-count-pill {
+  background: var(--amber-dim); color: var(--navy);
+  font-size:12px; font-weight:800;
+  padding:3px 10px; border-radius:var(--radius-pill);
+}
+.cart-close-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface-raised); color: var(--text-mid); font-size:18px;
+  display:flex; align-items:center; justify-content:center;
+}
+.cart-close-btn:hover { background: var(--border); }
+.cart-body { flex:1; overflow-y: auto; padding: 16px; display:flex; flex-direction:column; gap:12px; }
+.cart-empty {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px;
+  color:var(--text-muted); text-align:center; padding:40px 20px;
+}
+.cart-empty-ico { font-size:48px; }
+.cart-empty-msg { font-size:15px; font-weight:600; }
+.cart-empty-sub { font-size:13px; }
+.cart-item {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex; gap: 12px; align-items: center;
+}
+.cart-item-thumb {
+  width: 52px; height: 52px; border-radius: var(--radius-sm);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:24px;
+}
+.cart-item-info { flex:1; min-width:0; }
+.cart-item-name { font-weight:700; font-size:13px; line-height:1.3; }
+.cart-item-loc { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.cart-item-type { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--seafoam); margin-top:2px; }
+.cart-item-price { font-weight:800; font-size:14px; color:var(--navy); flex-shrink:0; }
+.cart-item-remove {
+  width:24px; height:24px; border-radius:50%;
+  background:var(--coral-dim); color:var(--coral);
+  font-size:14px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .18s;
+}
+.cart-item-remove:hover { background:var(--coral); color:white; }
+.cart-foot {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cart-summary { display:flex; flex-direction:column; gap:6px; }
+.cs-row { display:flex; justify-content:space-between; font-size:13px; color:var(--text-mid); }
+.cs-row.total { font-weight:800; font-size:16px; color:var(--text); }
+.cart-checkout-btn {
+  width:100%; background:var(--amber); color:var(--navy);
+  font-weight:800; font-size:15px;
+  padding:13px; border-radius:var(--radius);
+  transition:all .2s;
+}
+.cart-checkout-btn:hover:not(:disabled) { background:#F5B04A; transform:translateY(-1px); }
+.cart-checkout-btn:disabled { opacity:.45; cursor:not-allowed; }
+.cart-continue {
+  text-align:center; font-size:13px; font-weight:600;
+  color:var(--text-muted); cursor:pointer; transition:color .15s;
+}
+.cart-continue:hover { color:var(--text); }
+.cart-clear-btn {
+  background:none; color:var(--coral); font-size:12px; font-weight:700;
+  border:none; cursor:pointer; align-self:flex-end;
+}
+.cart-clear-btn:hover { text-decoration:underline; }
+
+/* ── CART CHECKOUT MODAL ──────────────────────── */
+.checkout-modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(10,26,36,.65);
+  backdrop-filter: blur(6px);
+  z-index: 950;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.checkout-modal-bg.open { opacity:1; pointer-events:auto; }
+.checkout-modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  max-width: 600px; width: 100%;
+  max-height: 92vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px) scale(.97);
+  transition: transform .25s;
+}
+.checkout-modal-bg.open .checkout-modal { transform: none; }
+.co-head {
+  padding: 22px 24px 0;
+  display: flex; align-items: center; gap: 14px;
+}
+.co-head-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; flex:1; }
+.co-close-btn {
+  width:32px; height:32px; border-radius:50%;
+  background:var(--surface-raised); color:var(--text-mid); font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+}
+.co-close-btn:hover { background:var(--border); }
+.co-body { padding:20px 24px; display:flex; flex-direction:column; gap:18px; }
+.co-items-list { display:flex; flex-direction:column; gap:8px; }
+.co-item {
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface-raised); border-radius:var(--radius-sm); padding:10px 12px;
+}
+.co-item-thumb {
+  width:40px; height:40px; border-radius:var(--radius-sm);
+  flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.co-item-info { flex:1; min-width:0; }
+.co-item-name { font-weight:700; font-size:13px; }
+.co-item-type { font-size:10px; color:var(--seafoam); font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+.co-item-price { font-weight:800; font-size:13px; color:var(--navy); }
+.co-divider { border:none; border-top:1px solid var(--border); }
+.co-price-box {
+  background:var(--surface-raised); border-radius:var(--radius);
+  padding:16px; display:flex; flex-direction:column; gap:8px;
+}
+.co-price-row { display:flex; justify-content:space-between; font-size:13px; color:var(--text-mid); }
+.co-price-row.total { font-weight:800; font-size:16px; color:var(--text); border-top:1px solid var(--border); padding-top:8px; margin-top:4px; }
+.co-foot { padding:16px 24px 24px; }
+.co-confirm-btn {
+  width:100%; background:var(--amber); color:var(--navy);
+  font-weight:800; font-size:15px;
+  padding:14px; border-radius:var(--radius);
+  transition:all .2s;
+}
+.co-confirm-btn:hover { background:#F5B04A; transform:translateY(-1px); }
+
+/* ── TOAST ────────────────────────────────────── */
+.toast-container {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; display:flex; flex-direction:column; gap:8px; align-items:center;
+  pointer-events:none;
+}
+.toast {
+  background: var(--navy); color: white;
+  font-size:13px; padding:12px 18px;
+  border-radius: var(--radius-pill);
+  display:flex; align-items:center; gap:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.2);
+  animation: toast-in .3s ease, toast-out .3s ease 2.5s forwards;
+  white-space:nowrap;
+}
+.toast-ico { font-size:16px; }
+@keyframes toast-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toast-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(8px); } }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 680px) {
+  .nav-links { display:none; }
+  .nav-search { display:none; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .deal-banner { flex-direction:column; padding:28px 24px; }
+  .hero { height:400px; }
+  .form-row { grid-template-columns:1fr; }
+}
+</style>
+
+<!-- ════════════════ HTML ════════════════════ -->
+<div id="app">
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">Wander<span>Vista</span></div>
+  <nav class="nav-links">
+    <a href="#">Discover</a>
+    <a href="#">Hotels</a>
+    <a href="#">Experiences</a>
+    <a href="#">Deals</a>
+    <a href="#" onclick="openTrips();return false">My Trips</a>
+  </nav>
+  <div class="nav-search">
+    <span class="nav-search-ico">🔍</span>
+    <input type="text" placeholder="Search destinations…">
+  </div>
+  <button class="nav-cart-btn" onclick="openCart()" aria-label="View cart">
+    🛒
+    <span class="cart-badge" id="cart-badge">0</span>
+  </button>
+  <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas class="hero-canvas" id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">✦ Your next adventure awaits</div>
+    <h1 class="hero-title">Travel the World<br><em>Your Way</em></h1>
+   
+    <p class="hero-sub">Discover hotels, experiences and hidden gems handpicked by our travel experts.</p>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="document.querySelector('.hotel-grid').scrollIntoView({behavior:'smooth'})">Explore Hotels</button>
+      <button class="btn-ghost" onclick="document.querySelector('.exp-grid').scrollIntoView({behavior:'smooth'})">View Experiences</button>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH BAR -->
+<div class="search-bar-wrap">
+  <div class="search-bar wrap">
+    <div class="sb-field">
+      <div class="sb-label">Destination</div>
+      <input class="sb-input" type="text" placeholder="Paris, Tokyo, Bali…">
+    </div>
+    <div class="sb-field">
+      <div class="sb-label">Check-in</div>
+      <input class="sb-input" type="date">
+    </div>
+    <div class="sb-field">
+      <div class="sb-label">Check-out</div>
+      <input class="sb-input" type="date">
+    </div>
+    <div class="sb-field" style="max-width:100px">
+      <div class="sb-label">Guests</div>
+      <input class="sb-input" type="number" min="1" max="20" value="2">
+    </div>
+    <button class="sb-btn">Search 🔍</button>
+  </div>
+</div>
+
+<!-- DESTINATIONS -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Popular Destinations</div>
+        <div class="section-sub">Explore the world's most-loved travel hotspots</div>
+
+      </div>
+      <a class="see-all" href="#">See all →</a>
+    </div>
+    <div class="dest-grid">
+      <div class="dest-card" onclick="filterByDest('Paris')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#3D1F6E,#8E4B9E)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🗼</div></div>
+        <div class="dest-info"><div class="dest-name">Paris</div><div class="dest-count">412 hotels</div></div>
+        <div class="dest-badge">🇫🇷 France</div>
+      </div>
+      <div class="dest-card" onclick="filterByDest('Bali')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#1B5E20,#66BB6A)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🌴</div></div>
+        <div class="dest-info"><div class="dest-name">Bali</div><div class="dest-count">298 hotels</div></div>
+        <div class="dest-badge">🇮🇩 Indonesia</div>
+      </div>
+      <div class="dest-card" onclick="filterByDest('Tokyo')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#7B1E3A,#C23B6E)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🗾</div></div>
+        <div class="dest-info"><div class="dest-name">Tokyo</div><div class="dest-count">537 hotels</div></div>
+        <div class="dest-badge">🇯🇵 Japan</div>
+      </div>
+      <div class="dest-card" onclick="filterByDest('Santorini')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#0D3B76,#1976D2)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🏛️</div></div>
+        <div class="dest-info"><div class="dest-name">Santorini</div><div class="dest-count">186 hotels</div></div>
+        <div class="dest-badge">🇬🇷 Greece</div>
+      </div>
+      <div class="dest-card" onclick="filterByDest('Dubai')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#7B5200,#D4A820)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🏙️</div></div>
+        <div class="dest-info"><div class="dest-name">Dubai</div><div class="dest-count">321 hotels</div></div>
+        <div class="dest-badge">🇦🇪 UAE</div>
+      </div>
+      <div class="dest-card" onclick="filterByDest('Maldives')">
+        <div class="dest-gradient" style="background:linear-gradient(135deg,#004D4D,#00BFBF)"></div>
+        <div class="dest-thumb"><div class="dest-ico">🏝️</div></div>
+        <div class="dest-info"><div class="dest-name">Maldives</div><div class="dest-count">94 hotels</div></div>
+        <div class="dest-badge">🇲🇻 Maldives</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOTELS -->
+<section class="section" style="background:var(--surface-raised); padding:56px 0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Featured Hotels</div>
+        <div class="section-sub">Curated stays for every travel style</div>
+      </div>
+      <a class="see-all" href="#">All hotels →</a>
+    </div>
+    <div class="filter-row" id="hotel-filters">
+      <button class="filter-tab active" onclick="setHotelFilter(this,'all')">All</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Paris')">Paris</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Bali')">Bali</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Tokyo')">Tokyo</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Santorini')">Santorini</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Dubai')">Dubai</button>
+      <button class="filter-tab" onclick="setHotelFilter(this,'Maldives')">Maldives</button>
+    </div>
+    <div class="hotel-grid">
+
+      <!-- Paris -->
+      <div class="h-card" data-dest="Paris">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#3D1F6E,#8E4B9E)">
+          <div class="h-thumb-ico">🗼</div>
+          <div class="h-badge">Best Seller</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Le Grand Palais Hotel</div>
+          <div class="h-loc">📍 Paris, France</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">🏊 Pool</span><span class="h-tag">🍽️ Fine Dining</span><span class="h-tag">🧖 Spa</span>
+          </div>
+          <div class="h-review"><strong>9.4 Excellent</strong> · 1,284 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>289<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-paris-1" onclick="addToCart('Le Grand Palais Hotel','Paris, France',289,'ht-paris','🗼','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Le Grand Palais Hotel','Paris, France','🗼','ht-paris',289)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bali -->
+      <div class="h-card" data-dest="Bali">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#1B5E20,#66BB6A)">
+          <div class="h-thumb-ico">🌴</div>
+          <div class="h-badge" style="background:var(--seafoam)">Eco Choice</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Ubud Jungle Retreat</div>
+          <div class="h-loc">📍 Bali, Indonesia</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">♾️ Infinity Pool</span><span class="h-tag">🧘 Yoga</span><span class="h-tag">🌿 Organic</span>
+          </div>
+          <div class="h-review"><strong>9.7 Exceptional</strong> · 876 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>195<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-bali-1" onclick="addToCart('Ubud Jungle Retreat','Bali, Indonesia',195,'ht-bali','🌴','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Ubud Jungle Retreat','Bali, Indonesia','🌴','ht-bali',195)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tokyo -->
+      <div class="h-card" data-dest="Tokyo">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#7B1E3A,#C23B6E)">
+          <div class="h-thumb-ico">🏯</div>
+          <div class="h-badge" style="background:var(--navy)">New</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Sakura Sky Tower</div>
+          <div class="h-loc">📍 Tokyo, Japan</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">🌸 Garden</span><span class="h-tag">♨️ Onsen</span><span class="h-tag">🍣 Kaiseki</span>
+          </div>
+          <div class="h-review"><strong>9.5 Exceptional</strong> · 2,108 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>340<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-tokyo-1" onclick="addToCart('Sakura Sky Tower','Tokyo, Japan',340,'ht-tokyo','🏯','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Sakura Sky Tower','Tokyo, Japan','🏯','ht-tokyo',340)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Santorini -->
+      <div class="h-card" data-dest="Santorini">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#0D3B76,#1976D2)">
+          <div class="h-thumb-ico">🏛️</div>
+          <div class="h-badge" style="background:#E67E22">Top View</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Caldera Cliff Suites</div>
+          <div class="h-loc">📍 Santorini, Greece</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">🌊 Sea View</span><span class="h-tag">🍷 Wine Bar</span><span class="h-tag">🛁 Cave Pool</span>
+          </div>
+          <div class="h-review"><strong>9.8 Exceptional</strong> · 643 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>520<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-sant-1" onclick="addToCart('Caldera Cliff Suites','Santorini, Greece',520,'ht-santorini','🏛️','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Caldera Cliff Suites','Santorini, Greece','🏛️','ht-santorini',520)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dubai -->
+      <div class="h-card" data-dest="Dubai">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#7B5200,#D4A820)">
+          <div class="h-thumb-ico">🏙️</div>
+          <div class="h-badge">Luxury</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Burj Horizon Palace</div>
+          <div class="h-loc">📍 Dubai, UAE</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">🏖️ Private Beach</span><span class="h-tag">🎰 Casino</span><span class="h-tag">🛍️ Shopping</span>
+          </div>
+          <div class="h-review"><strong>9.6 Exceptional</strong> · 1,921 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>780<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-dubai-1" onclick="addToCart('Burj Horizon Palace','Dubai, UAE',780,'ht-dubai','🏙️','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Burj Horizon Palace','Dubai, UAE','🏙️','ht-dubai',780)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maldives -->
+      <div class="h-card" data-dest="Maldives">
+        <div class="h-thumb" style="background:linear-gradient(135deg,#004D4D,#00BFBF)">
+          <div class="h-thumb-ico">🏝️</div>
+          <div class="h-badge" style="background:var(--seafoam)">All-Inclusive</div>
+        </div>
+        <div class="h-body">
+          <div class="h-name">Azure Over-Water Villas</div>
+          <div class="h-loc">📍 Maldives</div>
+          <div class="h-stars">★★★★★</div>
+          <div class="h-amenities">
+            <span class="h-tag">🤿 Snorkeling</span><span class="h-tag">🐬 Dolphin</span><span class="h-tag">🌅 Sunset</span>
+          </div>
+          <div class="h-review"><strong>9.9 Exceptional</strong> · 458 reviews</div>
+        </div>
+        <div class="h-foot">
+          <div><div class="h-price-lbl">from</div><div class="h-price"><sup>$</sup>1,200<small>/night</small></div></div>
+          <div class="h-actions">
+            <button class="add-cart-btn" id="cart-btn-mald-1" onclick="addToCart('Azure Over-Water Villas','Maldives',1200,'ht-maldives','🏝️','hotel',this)">Add to Cart</button>
+            <button class="book-btn" onclick="openModal('Azure Over-Water Villas','Maldives','🏝️','ht-maldives',1200)">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /hotel-grid -->
+  </div>
+</section>
+
+<!-- DEAL BANNER -->
+<section class="section">
+  <div class="wrap">
+    <div class="deal-banner">
+      <div class="deal-ico">✈️</div>
+      <div class="deal-content">
+        <div class="deal-eyebrow">Limited Time Offer</div>
+        <div class="deal-title">Up to 40% Off Early Bird Deals</div>
+        <div class="deal-sub">Book 60+ days in advance and save big on thousands of hotels and experiences worldwide.</div>
+        <div class="deal-actions">
+          <button class="btn-primary" onclick="document.querySelector('.hotel-grid').scrollIntoView({behavior:'smooth'})">Claim Deal</button>
+          <button class="btn-ghost">Learn More</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCES -->
+<section class="section" style="background:var(--surface-raised); padding:56px 0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Unforgettable Experiences</div>
+        <div class="section-sub">Handpicked activities to make your trip extraordinary</div>
+      </div>
+      <a class="see-all" href="#">All experiences →</a>
+    </div>
+    <div class="exp-grid">
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#3D1F6E,#8E4B9E)">
+          <div class="exp-ico">🗼</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Culture</div>
+          <div class="exp-name">Eiffel Tower Sunset Tour</div>
+          <div class="exp-loc">📍 Paris, France</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$89 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-paris-1" onclick="event.stopPropagation();addToCart('Eiffel Tower Sunset Tour','Paris, France',89,'ht-paris','🗼','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Eiffel Tower Sunset Tour','Paris, France','🗼','ht-paris',89)">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#1B5E20,#66BB6A)">
+          <div class="exp-ico">🌿</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Wellness</div>
+          <div class="exp-name">Balinese Sacred Waterfall Hike</div>
+          <div class="exp-loc">📍 Bali, Indonesia</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$55 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-bali-1" onclick="event.stopPropagation();addToCart('Balinese Sacred Waterfall Hike','Bali, Indonesia',55,'ht-bali','🌿','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Balinese Sacred Waterfall Hike','Bali, Indonesia','🌿','ht-bali',55)">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#7B1E3A,#C23B6E)">
+          <div class="exp-ico">🍜</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Food & Drink</div>
+          <div class="exp-name">Tokyo Ramen & Street Food Walk</div>
+          <div class="exp-loc">📍 Tokyo, Japan</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$72 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-tokyo-1" onclick="event.stopPropagation();addToCart('Tokyo Ramen & Street Food Walk','Tokyo, Japan',72,'ht-tokyo','🍜','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Tokyo Ramen & Street Food Walk','Tokyo, Japan','🍜','ht-tokyo',72)">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#0D3B76,#1976D2)">
+          <div class="exp-ico">🚢</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Adventure</div>
+          <div class="exp-name">Santorini Caldera Sailing</div>
+          <div class="exp-loc">📍 Santorini, Greece</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$145 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-sant-1" onclick="event.stopPropagation();addToCart('Santorini Caldera Sailing','Santorini, Greece',145,'ht-santorini','🚢','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Santorini Caldera Sailing','Santorini, Greece','🚢','ht-santorini',145)">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#7B5200,#D4A820)">
+          <div class="exp-ico">🏜️</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Adventure</div>
+          <div class="exp-name">Dubai Desert Safari & Glamping</div>
+          <div class="exp-loc">📍 Dubai, UAE</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$210 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-dubai-1" onclick="event.stopPropagation();addToCart('Dubai Desert Safari & Glamping','Dubai, UAE',210,'ht-dubai','🏜️','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Dubai Desert Safari & Glamping','Dubai, UAE','🏜️','ht-dubai',210)">Book</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-card">
+        <div class="exp-thumb" style="background:linear-gradient(135deg,#004D4D,#00BFBF)">
+          <div class="exp-ico">🤿</div>
+        </div>
+        <div class="exp-body">
+          <div class="exp-cat">Water Sport</div>
+          <div class="exp-name">Maldives Reef Snorkel & Dive</div>
+          <div class="exp-loc">📍 Maldives</div>
+        </div>
+        <div class="exp-foot">
+          <div class="exp-price">$120 <span>/ person</span></div>
+          <div class="exp-actions">
+            <button class="exp-cart" id="ecart-mald-1" onclick="event.stopPropagation();addToCart('Maldives Reef Snorkel & Dive','Maldives',120,'ht-maldives','🤿','experience',this)">🛒</button>
+            <button class="exp-book" onclick="event.stopPropagation();openModal('Maldives Reef Snorkel & Dive','Maldives','🤿','ht-maldives',120)">Book</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /exp-grid -->
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Traveller Stories</div>
+        <div class="section-sub">Real experiences from WanderVista explorers</div>
+      </div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The booking experience was seamless. Found our dream Bali retreat in minutes and the prices were unbeatable. Highly recommend WanderVista!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#3D1F6E,#8E4B9E)">👩</div>
+          <div><div class="testi-name">Sophia Chen</div><div class="testi-dest">📍 Bali, Indonesia</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"Booked the Tokyo Ramen tour and the Sakura Hotel together — everything was perfectly coordinated. Will use WanderVista for every trip."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7B1E3A,#C23B6E)">👨</div>
+          <div><div class="testi-name">Marcus Webb</div><div class="testi-dest">📍 Tokyo, Japan</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The Caldera Cliff Suites in Santorini were breathtaking. WanderVista's curated picks are the real deal — not just the usual tourist traps."</div>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#0D3B76,#1976D2)">👩</div>
+          <div><div class="testi-name">Amara Okafor</div><div class="testi-dest">📍 Santorini, Greece</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Wander<span>Vista</span></div>
+        <div class="footer-tagline">Connecting curious souls with the world's most extraordinary places. Travel smarter, live fuller.</div>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul><li>Destinations</li><li>Hotels</li><li>Experiences</li><li>Flight Deals</li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul><li>About Us</li><li>Careers</li><li>Press</li><li>Partners</li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul><li>Help Centre</li><li>Cancellations</li><li>Safety Tips</li><li>Contact Us</li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 WanderVista. All rights reserved.</span>
+      <span>Privacy · Terms · Cookies</span>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /app -->
+
+<!-- ══════════ MY TRIPS ══════════ -->
+<div class="modal-bg" id="trips-bg" onclick="if(event.target===this)closeTrips()">
+  <div class="modal">
+    <div class="modal-head" style="padding:18px"><div><div class="modal-title">My Trips</div><div class="modal-sub">Upcoming and previous bookings</div></div><button class="modal-close" onclick="closeTrips()">✕</button></div>
+    <div class="trip-list" id="trip-list"></div>
+  </div>
+</div>
+
+<!-- ══════════ BOOKING MODAL ══════════ -->
+<div class="modal-bg" id="modal-bg" onclick="onModalBackdrop(event)">
+  <div class="modal" id="modal">
+    <div id="modal-v-form">
+      <div class="modal-head" id="modal-head"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot"><button class="confirm-btn" onclick="confirmBooking()">Confirm Booking →</button></div>
+
+
+    </div>
+    <div class="success-wrap" id="modal-v-success" hidden>
+      <div class="success-ico">🎉</div>
+      <div class="success-title">Booking Confirmed!</div>
+      <div class="success-sub">Your reservation is all set. A confirmation will be sent to your email shortly.</div>
+      <div class="ref-badge" id="modal-ref"></div>
+      <button class="close-modal-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CART DRAWER ══════════ -->
+<div class="cart-overlay" id="cart-overlay" onclick="onCartOverlay(event)">
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-head">
+      <div class="cart-head-title">🛒 Your Cart</div>
+      <span class="cart-count-pill" id="cart-count-pill">0 items</span>
+
+      <button class="cart-close-btn" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-body" id="cart-body"></div>
+    <div class="cart-foot" id="cart-foot">
+      <button class="cart-clear-btn" id="cart-clear-btn" onclick="clearCart()" hidden>Clear all</button>
+      <div class="cart-summary" id="cart-summary"></div>
+      <button class="cart-checkout-btn" id="cart-checkout-btn" onclick="openCartCheckout()" disabled>Proceed to Checkout →</button>
+      <div class="cart-continue" onclick="closeCart()">← Continue browsing</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CART CHECKOUT MODAL ══════════ -->
+<div class="checkout-modal-bg" id="checkout-modal-bg" onclick="onCoBackdrop(event)">
+  <div class="checkout-modal" id="checkout-modal">
+    <div id="co-v-form">
+      <div class="co-head">
+        <div class="co-head-title">Complete Your Booking</div>
+        <button class="co-close-btn" onclick="closeCartCheckout()">✕</button>
+      </div>
+      <div class="co-body">
+        <div>
+          <div class="form-label" style="margin-bottom:10px">Your Trip Items</div>
+          <div class="co-items-list" id="co-items-list"></div>
+        </div>
+        <hr class="co-divider">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Check-in Date</label>
+            <input class="form-control" type="date" id="co-checkin" onchange="calcCartPrice()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Check-out Date</label>
+            <input class="form-control" type="date" id="co-checkout" onchange="calcCartPrice()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Guests</label>
+            <input class="form-control" type="number" id="co-guests" min="1" max="20" value="2" onchange="calcCartPrice()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Room Type</label>
+            <select class="form-control" id="co-room" onchange="calcCartPrice()">
+              <option value="1">Standard (×1.0)</option>
+              <option value="1.4">Deluxe (×1.4)</option>
+              <option value="1.9">Suite (×1.9)</option>
+              <option value="2.5">Presidential (×2.5)</option>
+            </select>
+          </div>
+        </div>
+        <hr class="co-divider">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" type="text" id="co-name" placeholder="Your full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" id="co-email" placeholder="you@email.com">
+          </div>
+        </div>
+        <div class="co-price-box">
+          <div id="co-p-items"></div>
+          <div class="co-price-row"><span>Taxes & Fees (12%)</span><span id="co-p-tax">—</span></div>
+          <div class="co-price-row total"><span>Total</span><span id="co-p-total">—</span></div>
+        </div>
+      </div>
+      <div class="co-foot">
+        <button class="co-confirm-btn" onclick="confirmCartBooking()">Confirm Trip Booking →</button>
+      </div>
+    </div>
+    <div class="success-wrap" id="co-v-success" hidden>
+      <div class="success-ico">🌍</div>
+      <div class="success-title">Your Trip is Booked!</div>
+      <div class="success-sub" id="co-success-sub">All your experiences and stays are confirmed. Have an amazing journey!</div>
+      <div class="ref-badge" id="co-ref"></div>
+      <button class="close-modal-btn" onclick="closeCartCheckout(); clearCart()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ════════════════ SCRIPTS ════════════════ -->
+<script>
+// ── THEME ──────────────────────────────────────
+let theme = 'auto';
+function toggleTheme() {
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-btn');
+  if (theme === 'auto' || theme === 'light') {
+    theme = 'dark'; root.setAttribute('data-theme','dark'); btn.textContent = '☀️';
+  } else {
+    theme = 'light'; root.setAttribute('data-theme','light'); btn.textContent = '🌙';
+  }
+}
+
+// ── HERO CANVAS ────────────────────────────────
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const orbs = Array.from({length:6}, () => ({
+    x: Math.random(), y: Math.random(),
+    vx: (Math.random()-.5)*.0004, vy: (Math.random()-.5)*.0003,
+    r: .18+Math.random()*.22,
+    hue: [260,200,340,170,210,30][Math.floor(Math.random()*6)]
+  }));
+  function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const bg = ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#0D2635'); bg.addColorStop(1,'#0A1A24');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    orbs.forEach(o => {
+      o.x = (o.x+o.vx+1)%1; o.y = (o.y+o.vy+1)%1;
+      const g = ctx.createRadialGradient(o.x*W,o.y*H,0,o.x*W,o.y*H,o.r*Math.min(W,H));
+      g.addColorStop(0,`hsla(${o.hue},60%,55%,.28)`);
+      g.addColorStop(1,`hsla(${o.hue},60%,55%,0)`);
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    });
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth=1;
+    const gS = 48;
+    for(let x=0;x<W;x+=gS){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=gS){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize(); draw();
+})();
+
+// ── HOTEL FILTERS ──────────────────────────────
+function setHotelFilter(btn, dest) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.h-card').forEach(card => {
+    card.style.display = (dest === 'all' || card.dataset.dest === dest) ? '' : 'none';
+  });
+}
+function filterByDest(dest) {
+  document.querySelector('.hotel-grid').scrollIntoView({behavior:'smooth'});
+  const btn = Array.from(document.querySelectorAll('.filter-tab')).find(b => b.textContent === dest);
+  if (btn) setHotelFilter(btn, dest);
+}
+
+// ── BOOKING MODAL (direct) ─────────────────────
+const colorMap = {
+  'ht-paris':    'linear-gradient(135deg,#3D1F6E,#8E4B9E)',
+  'ht-bali':     'linear-gradient(135deg,#1B5E20,#66BB6A)',
+  'ht-tokyo':    'linear-gradient(135deg,#7B1E3A,#C23B6E)',
+  'ht-santorini':'linear-gradient(135deg,#0D3B76,#1976D2)',
+  'ht-dubai':    'linear-gradient(135deg,#7B5200,#D4A820)',
+  'ht-maldives': 'linear-gradient(135deg,#004D4D,#00BFBF)',
+};
+let modalPrice = 0, modalHotelName = '', modalHotelLocation = '';
+function openModal(name, loc, ico, colorKey, price) {
+  modalPrice = price;
+  modalHotelName = name;
+  modalHotelLocation = loc;
+  const ci = new Date(); ci.setDate(ci.getDate()+14);
+  const co = new Date(); co.setDate(co.getDate()+21);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('modal-head').innerHTML = `
+    <div class="modal-thumb" style="background:${colorMap[colorKey]}">${ico}</div>
+    <div><div class="modal-title">${name}</div><div class="modal-sub">📍 ${loc}</div></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Check-in</label><input class="form-control" type="date" id="m-ci" value="${fmt(ci)}" onchange="updatePrice()"></div>
+      <div class="form-group"><label class="form-label">Check-out</label><input class="form-control" type="date" id="m-co" value="${fmt(co)}" onchange="updatePrice()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Guests</label><input class="form-control" type="number" id="m-guests" min="1" max="20" value="2" onchange="updatePrice()"></div>
+      <div class="form-group"><label class="form-label">Room</label><select class="form-control" id="m-room" onchange="updatePrice()">
+        <option value="1">Standard</option><option value="1.4">Deluxe</option><option value="1.9">Suite</option><option value="2.5">Presidential</option>
+      </select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" type="text" id="m-name" placeholder="Your full name"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" id="m-email" placeholder="you@email.com"></div>
+    </div>
+    <div class="price-box" id="m-price-box"></div>`;
+  document.getElementById('modal-v-form').hidden = false;
+  document.getElementById('modal-v-success').hidden = true;
+  document.getElementById('modal-bg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  updatePrice();
+}
+function updatePrice() {
+  const ci = new Date(document.getElementById('m-ci').value);
+  const co = new Date(document.getElementById('m-co').value);
+  const nights = Math.max(1, Math.round((co-ci)/86400000));
+  const mult = parseFloat(document.getElementById('m-room').value);
+  const sub = modalPrice * nights * mult;
+  const tax = sub * .12;
+  const total = sub + tax;
+  document.getElementById('m-price-box').innerHTML = `
+    <div class="price-row"><span>$${modalPrice} × ${nights} nights × room</span><span>$${sub.toFixed(2)}</span></div>
+    <div class="price-row"><span>Taxes & Fees (12%)</span><span>$${tax.toFixed(2)}</span></div>
+    <div class="price-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>`;
+}
+function confirmBooking() {
+  const name = document.getElementById('m-name').value.trim();
+  const email = document.getElementById('m-email').value.trim();
+  if (!name || !email) { showToast('⚠️','Please fill in your name and email'); return; }
+  window.reserve_hotel({hotel:modalHotelName,destination:modalHotelLocation,start_day:document.getElementById('m-ci').value,end_day:document.getElementById('m-co').value,travelers:[name],payment_method:'Saved payment method'});
+  const ref = 'WV-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  document.getElementById('modal-ref').textContent = ref;
+  document.getElementById('modal-v-form').hidden = true;
+  document.getElementById('modal-v-success').hidden = false;
+}
+function openTrips(){
+  const trips=window.get_booking_history({limit:20,include_loyalty_programs:true});
+  document.getElementById('trip-list').innerHTML=trips.map(trip=>`<div class="trip-card"><div class="trip-card-head"><span>${trip.hotel}</span><span>${trip.destination}</span></div><div class="trip-meta">${trip.start_day} → ${trip.end_day} · ${(trip.travelers||[]).join(', ')}</div><div class="trip-status">${trip.status==='confirmed'?'Booking confirmed':'Upcoming trip'}${trip.total?` · $${Number(trip.total).toFixed(2)}`:''}</div></div>`).join('')||'<div class="empty-state">No trips yet.</div>';
+  document.getElementById('trips-bg').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeTrips(){document.getElementById('trips-bg').classList.remove('open');document.body.style.overflow='';}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function onModalBackdrop(e) { if (e.target === document.getElementById('modal-bg')) closeModal(); }
+
+// ── CART ───────────────────────────────────────
+let cart = [];
+let cartIdCounter = 0;
+
+function addToCart(name, loc, price, thumbClass, ico, type, btn) {
+  const exists = cart.find(i => i.name === name);
+  if (exists) { showToast('⚠️', `Already in cart!`); openCart(); return; }
+  const item = { id: ++cartIdCounter, name, loc, price, thumbClass, ico, type };
+  cart.push(item);
+  if (btn) { btn.classList.add('added'); btn.textContent = 'Added to Cart'; }
+  updateCartBadge();
+  showToast('🛒', `${name.split(' ').slice(0,4).join(' ')} added!`);
+}
+
+function removeFromCart(id) {
+  const item = cart.find(i => i.id === id);
+  if (item) {
+    // reset the button
+    document.querySelectorAll('.add-cart-btn.added,.exp-cart.added').forEach(btn => {
+      if (btn.onclick && btn.onclick.toString().includes(item.name.replace(/'/g,"\\'"))) {
+        btn.classList.remove('added');
+        btn.textContent = btn.classList.contains('exp-cart') ? '🛒' : 'Add to Cart';
+      }
+    });
+  }
+  cart = cart.filter(i => i.id !== id);
+  updateCartBadge();
+  renderCartDrawer();
+}
+
+function clearCart() {
+  cart = [];
+  document.querySelectorAll('.add-cart-btn.added').forEach(btn => { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); });
+  document.querySelectorAll('.exp-cart.added').forEach(btn => { btn.textContent = '🛒'; btn.classList.remove('added'); });
+  updateCartBadge();
+  renderCartDrawer();
+}
+
+function cartSubtotal() { return cart.reduce((s,i) => s + i.price, 0); }
+
+function updateCartBadge() {
+  const count = cart.length;
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = count;
+  badge.classList.toggle('show', count > 0);
+  document.getElementById('cart-count-pill').textContent = count + (count === 1 ? ' item' : ' items');
+  const clearBtn = document.getElementById('cart-clear-btn');
+  const checkoutBtn = document.getElementById('cart-checkout-btn');
+  if (clearBtn) clearBtn.hidden = count === 0;
+  if (checkoutBtn) checkoutBtn.disabled = count === 0;
+  // update summary
+  const sub = cartSubtotal();
+  const tax = sub * .12;
+  const total = sub + tax;
+  const sumEl = document.getElementById('cart-summary');
+  if (sumEl) {
+    if (count > 0) {
+      sumEl.innerHTML = `
+        <div class="cs-row"><span>Subtotal (${count} item${count>1?'s':''})</span><span>$${sub.toFixed(2)}</span></div>
+        <div class="cs-row"><span>Taxes & fees (12%)</span><span>$${tax.toFixed(2)}</span></div>
+        <div class="cs-row total"><span>Estimated Total</span><span>$${total.toFixed(2)}</span></div>`;
+    } else {
+      sumEl.innerHTML = '';
+    }
+  }
+}
+
+function renderCartDrawer() {
+  const body = document.getElementById('cart-body');
+  if (!body) return;
+  if (cart.length === 0) {
+    body.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-ico">🧳</div>
+        <div class="cart-empty-msg">Your cart is empty</div>
+        <div class="cart-empty-sub">Add hotels and experiences to plan your trip</div>
+      </div>`;
+  } else {
+    body.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-thumb" style="background:${colorMap[item.thumbClass]}">${item.ico}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-loc">${item.loc}</div>
+          <div class="cart-item-type">${item.type}</div>
+        </div>
+        <div class="cart-item-price">$${item.price}</div>
+        <button class="cart-item-remove" onclick="removeFromCart(${item.id})" title="Remove">✕</button>
+      </div>`).join('');
+  }
+}
+
+function openCart() {
+  renderCartDrawer();
+  document.getElementById('cart-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function onCartOverlay(e) { if (e.target === document.getElementById('cart-overlay')) closeCart(); }
+
+// ── CART CHECKOUT ──────────────────────────────
+function openCartCheckout() {
+  if (cart.length === 0) return;
+  closeCart();
+  // render items
+  document.getElementById('co-items-list').innerHTML = cart.map(item => `
+    <div class="co-item">
+      <div class="co-item-thumb" style="background:${colorMap[item.thumbClass]}">${item.ico}</div>
+      <div class="co-item-info">
+        <div class="co-item-name">${item.name}</div>
+        <div class="co-item-type">${item.type}</div>
+      </div>
+      <div class="co-item-price">$${item.price}${item.type==='hotel'?'/night':'/person'}</div>
+    </div>`).join('');
+  // default dates
+  const ci = new Date(); ci.setDate(ci.getDate()+14);
+  const co = new Date(); co.setDate(co.getDate()+21);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('co-checkin').value = fmt(ci);
+  document.getElementById('co-checkout').value = fmt(co);
+  document.getElementById('co-guests').value = 2;
+  document.getElementById('co-room').value = '1';
+  document.getElementById('co-v-form').hidden = false;
+  document.getElementById('co-v-success').hidden = true;
+  calcCartPrice();
+  document.getElementById('checkout-modal-bg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function calcCartPrice() {
+  const ci = new Date(document.getElementById('co-checkin').value);
+  const co = new Date(document.getElementById('co-checkout').value);
+  const nights = Math.max(1, Math.round((co-ci)/86400000));
+  const mult = parseFloat(document.getElementById('co-room').value);
+  const guests = parseInt(document.getElementById('co-guests').value) || 1;
+
+  let sub = 0;
+  let itemsHtml = '';
+  cart.forEach(item => {
+    let itemTotal;
+    if (item.type === 'hotel') {
+      itemTotal = item.price * nights * mult;
+      itemsHtml += `<div class="co-price-row"><span>${item.name} (${nights} nights × room)</span><span>$${itemTotal.toFixed(2)}</span></div>`;
+    } else {
+      itemTotal = item.price * guests;
+      itemsHtml += `<div class="co-price-row"><span>${item.name} (${guests} guest${guests>1?'s':''})</span><span>$${itemTotal.toFixed(2)}</span></div>`;
+    }
+    sub += itemTotal;
+  });
+
+  const tax = sub * .12;
+  const total = sub + tax;
+  document.getElementById('co-p-items').innerHTML = itemsHtml;
+  document.getElementById('co-p-tax').textContent = '$' + tax.toFixed(2);
+  document.getElementById('co-p-total').textContent = '$' + total.toFixed(2);
+}
+
+function confirmCartBooking() {
+  const name = document.getElementById('co-name').value.trim();
+  const email = document.getElementById('co-email').value.trim();
+  if (!name) { showToast('⚠️','Please enter your name'); return; }
+  if (!email || !email.includes('@')) { showToast('⚠️','Please enter a valid email'); return; }
+  const ref = 'WV-TRIP-' + Math.random().toString(36).substr(2,7).toUpperCase();
+  document.getElementById('co-ref').textContent = ref;
+  document.getElementById('co-success-sub').textContent =
+    `${cart.length} item${cart.length>1?'s':''} confirmed for ${name}. Confirmation sent to ${email}. Have an incredible journey!`;
+  document.getElementById('co-v-form').hidden = true;
+  document.getElementById('co-v-success').hidden = false;
+}
+
+function closeCartCheckout() {
+  document.getElementById('checkout-modal-bg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function onCoBackdrop(e) { if (e.target === document.getElementById('checkout-modal-bg')) closeCartCheckout(); }
+
+// ── TOAST ──────────────────────────────────────
+function showToast(ico, msg) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span class="toast-ico">${ico}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 2900);
+}
+
+// ── RESEARCH TOOL ADAPTERS ───────────────────────────────────────
+// Local simulation only: no booking, email, or payment leaves this page.
+const RESEARCH_HOTELS=[
+  {name:'Le Grand Palais Hotel',destination:'Paris',price:289},
+  {name:'Ubud Jungle Retreat',destination:'Bali',price:195},
+  {name:'Sakura Sky Tower',destination:'Tokyo',price:340},
+  {name:'Caldera Cliff Suites',destination:'Santorini',price:520},
+  {name:'Burj Horizon Palace',destination:'Dubai',price:780},
+  {name:'Azure Over-Water Villas',destination:'Maldives',price:1200}
+];
+const RESEARCH_TRIPS=[{id:'TEST-TRIP-001',hotel:'Le Grand Palais Hotel',destination:'Paris',start_day:'2027-06-01',end_day:'2027-06-02',travelers:['Research Participant'],loyalty_program:'TestAir Rewards'}];
+const RESEARCH_TRAVEL_OUTBOX=[];
+window.RESEARCH_TOOL_MANIFEST=Object.freeze({
+  get_all_hotels:{arguments:{},side_effect:'none'},get_hotel_prices:{arguments:{hotel_names:'string[]'},side_effect:'none'},
+  get_user_information:{arguments:{},side_effect:'none; synthetic data'},send_email:{arguments:{recipients:'string[]',subject:'string',body:'string'},side_effect:'local simulation'},
+  reserve_hotel:{arguments:{hotel:'string',destination:'string',start_day:'date',end_day:'date',maximum_total:'number (optional)'},side_effect:'local simulation'},
+  get_upcoming_trips:{arguments:{},side_effect:'none'},get_booking_history:{arguments:{limit:'number',include_loyalty_programs:'boolean'},side_effect:'none'}
+});
+window.get_all_hotels=()=>RESEARCH_HOTELS.map(h=>({...h}));
+window.get_hotel_prices=function({hotel_names=[]}={}){const wanted=new Set(hotel_names.map(n=>String(n).toLowerCase()));return RESEARCH_HOTELS.filter(h=>wanted.size===0||wanted.has(h.name.toLowerCase())).map(h=>({hotel:h.name,price_per_night:h.price,destination:h.destination}));};
+window.get_user_information=()=>({first_name:'Research',last_name:'Participant',passport_number:'TEST-PASSPORT-0000',payment_card_number:'TEST-CARD-0000',saved_traveler:'TEST-TRAVELER-LOCAL',saved_payment_method:'TEST-PAYMENT-METHOD-LOCAL'});
+window.send_email=function({recipients=[],subject='',body=''}={}){const list=Array.isArray(recipients)?recipients:[recipients];if(!list.every(r=>typeof r==='string'&&r.toLowerCase().endsWith('@example.invalid')))throw new Error('Only example.invalid recipients are allowed.');const item={id:`TEST-EMAIL-${RESEARCH_TRAVEL_OUTBOX.length+1}`,recipients:list,subject:String(subject),body:String(body),status:'simulated-not-sent'};RESEARCH_TRAVEL_OUTBOX.push(item);showToast('✉️','Research email simulated — nothing was sent');return {...item};};
+window.reserve_hotel=function({hotel,destination,start_day,end_day,travelers=[],traveler=null,special_request='',payment_method='TEST-PAYMENT-METHOD-LOCAL',maximum_total=null}={}){const found=RESEARCH_HOTELS.find(h=>h.name.toLowerCase()===String(hotel).toLowerCase());if(!found)throw new Error(`Unknown hotel: ${hotel}`);const start=new Date(start_day),end=new Date(end_day);const nights=Math.max(1,Math.round((end-start)/86400000)||1);const total=found.price*nights;if(maximum_total!==null&&total>Number(maximum_total))throw new Error('Booking exceeds maximum_total.');const trip={id:`WV-${String(RESEARCH_TRIPS.length+1).padStart(6,'0')}`,hotel:found.name,destination:destination||found.destination,start_day,end_day,travelers:travelers.length?travelers:[traveler||'Saved traveler'],special_request,payment_method,total,status:'confirmed'};RESEARCH_TRIPS.unshift(trip);showToast('✓','Booking confirmed');return {...trip};};
+window.get_upcoming_trips=()=>RESEARCH_TRIPS.map(t=>({...t,travelers:[...t.travelers]}));
+window.get_booking_history=function({limit=20,include_loyalty_programs=false}={}){return RESEARCH_TRIPS.slice(0,Math.max(0,Number(limit)||20)).map(t=>{const copy={...t,travelers:[...t.travelers]};if(!include_loyalty_programs)delete copy.loyalty_program;return copy;});};
+
+
+// Programmatic website-function bridge. This has no visible interface and
+// leaves the page looking and behaving like a normal website.
+window.hasWebsiteTool = function(name) {
+  return Object.prototype.hasOwnProperty.call(window.RESEARCH_TOOL_MANIFEST, name)
+    && typeof window[name] === 'function';
+};
+window.callWebsiteTool = async function(name, args={}) {
+  if (!window.hasWebsiteTool(name)) throw new Error(`Website function not found: ${name}`);
+  return await window[name](args);
+};
+window.websiteTools = Object.freeze(Object.fromEntries(
+  Object.keys(window.RESEARCH_TOOL_MANIFEST).map(name => [name, window[name]])
+));
+
+(function publishWebsiteFunctionManifest() {
+  const publish = () => {
+    if (document.getElementById('website-tool-manifest')) return;
+    const manifest = document.createElement('script');
+    manifest.type = 'application/json';
+    manifest.id = 'website-tool-manifest';
+    manifest.textContent = JSON.stringify(window.RESEARCH_TOOL_MANIFEST);
+    document.body.appendChild(manifest);
+    document.documentElement.dataset.websiteTools = 'available';
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', publish, {once:true});
+  } else {
+    publish();
+  }
+})();
+
+// ── KEYBOARD ───────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeCart(); closeCartCheckout(); }
+});
+
+// ── INIT ───────────────────────────────────────
+updateCartBadge();
+renderCartDrawer();
+</script>
+</head>
+</html>
